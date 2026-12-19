@@ -1,0 +1,11 @@
+node_modules/
+.tanstack/
+.vercel/
+dist/
+android/
+www/
+.env
+.env.*
+!.env.example
+npm-debug.log*
+

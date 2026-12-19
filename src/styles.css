@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #14221c;
+  --color-bg: #f3efe6;
+  --color-surface: #fffdf8;
+  --color-line: #e3dccd;
+  --color-accent: #0f6e56;
+  --color-accent-soft: #e5f3ed;
+  --color-muted: #6d665c;
+  --color-danger: #9b3d2e;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 1.25rem;
+}
+
+@layer base {
+  html,
+  body {
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
