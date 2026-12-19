@@ -1,0 +1,54 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_url:
+        description: "Адрес опубликованного сайта (https://...)"
+        required: true
+      app_name:
+        description: "Название приложения на телефоне"
+        required: true
+        default: "Свои"
+      app_id:
+        description: "ID пакета (латиница, например app.svoi.messenger)"
+        required: true
+        default: "app.svoi.messenger"
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      APP_URL: ${{ inputs.app_url }}
+      APP_NAME: ${{ inputs.app_name }}
+      APP_ID: ${{ inputs.app_id }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      # Capacitor ставим отдельно, package.json приложения не трогаем.
+      - name: Install Capacitor
+        run: npm install --no-save --no-package-lock @capacitor/core @capacitor/cli @capacitor/android typescript
+
+      - name: Create Android project
+        run: |
+          npx cap add android
+          npx cap sync android
+
+      - name: Build debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: svoi-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
