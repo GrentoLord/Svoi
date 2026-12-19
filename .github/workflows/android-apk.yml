@@ -3,6 +3,9 @@ name: Build Android APK
 on:
   workflow_dispatch:
     inputs:
+      app_url:
+        description: "Адрес опубликованного сайта"
+        required: true
       app_name:
         description: "Название приложения"
         required: true
@@ -16,6 +19,7 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     env:
+      APP_URL: ${{ inputs.app_url }}
       APP_NAME: ${{ inputs.app_name }}
       APP_ID: ${{ inputs.app_id }}
     steps:
@@ -30,36 +34,27 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Extract project
+      - name: Prepare local shell
         run: |
-          mkdir -p source
-          curl -L --fail 'https://raw.githubusercontent.com/GrentoLord/Svoi/main/svoi-updated%20(1).zip' -o source.zip
-          unzip -q source.zip -d source
-
-      - name: Install project dependencies
-        working-directory: source
-        run: npm ci
-
-      - name: Build web application
-        working-directory: source
-        run: npm run build
-
-      - name: Prepare Capacitor and Android project
-        working-directory: source
-        run: |
-          rm -rf www
           mkdir -p www
-          if [ -d dist ]; then cp -a dist/. www/; elif [ -d .output/public ]; then cp -a .output/public/. www/; else echo "No built web output found" >&2; exit 1; fi
-          npm install --no-save --no-package-lock @capacitor/core @capacitor/cli @capacitor/android typescript
+          cat > www/index.html <<'HTML'
+          <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Свои</title></head><body></body></html>
+          HTML
+
+      - name: Install Capacitor
+        run: npm install --no-save --no-package-lock @capacitor/core @capacitor/cli @capacitor/android typescript
+
+      - name: Create Android project
+        run: |
           npx cap add android
           npx cap sync android
 
       - name: Build debug APK
-        working-directory: source/android
+        working-directory: android
         run: ./gradlew assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: svoi-apk
-          path: source/android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
